@@ -2,8 +2,8 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-// 1. D: drive එක තියෙනවද බලලා 'D:\Payroll_System_Data' හදනවා. නැත්නම් 'C:\Payroll_System_Data' හදනවා.
-const dataDrive = fs.existsSync('D:\\') ? 'D:\\Payroll_System_Data' : 'C:\\Payroll_System_Data';
+// සැමවිටම C:\Payroll_System_Data භාවිතා කරන ලෙස සකසා ඇත
+const dataDrive = 'C:\\Payroll_System_Data';
 
 if (!fs.existsSync(dataDrive)) {
   fs.mkdirSync(dataDrive, { recursive: true });
