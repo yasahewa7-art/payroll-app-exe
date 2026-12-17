@@ -139,21 +139,32 @@
 </div>
 
 <script>
-    // Offline LocalStorage Database
-    let employeesData = JSON.parse(localStorage.getItem('offline_employees')) || {};
-    let savedAttendanceData = JSON.parse(localStorage.getItem('offline_attendance')) || {};
+       const { ipcRenderer } = require('electron');
 
-    function saveAttendanceStorage() {
-        localStorage.setItem('offline_attendance', JSON.stringify(savedAttendanceData));
-        loadSheetData();
+    let employeesData = {};
+    let savedAttendanceData = {};
+
+    // C:\Payroll_System_Data වෙතින් දත්ත Load කිරීම
+    async function initApp() {
+        const empLoaded = await ipcRenderer.invoke('load-data', 'employees');
+        employeesData = (empLoaded && !Array.isArray(empLoaded)) ? empLoaded : {};
+
+        const attLoaded = await ipcRenderer.invoke('load-data', 'attendance');
+        savedAttendanceData = (attLoaded && !Array.isArray(attLoaded)) ? attLoaded : {};
+
+        const now = new Date();
+        document.getElementById('attYear').value = now.getFullYear();
+        document.getElementById('attMonth').value = String(now.getMonth() + 1).padStart(2, '0');
+        updateDayDropdown();
+        populateEmpDropdown();
     }
 
-    // Initialize current Year and Month on load
-    const now = new Date();
-    document.getElementById('attYear').value = now.getFullYear();
-    document.getElementById('attMonth').value = String(now.getMonth() + 1).padStart(2, '0');
-    updateDayDropdown();
-    populateEmpDropdown();
+    // C:\Payroll_System_Data\attendance.json වෙත දත්ත Save කිරීම
+    async function saveAttendanceStorage() {
+        await ipcRenderer.invoke('save-data', 'attendance', savedAttendanceData);
+        loadSheetData();
+    }
+    initApp();
 
     function populateEmpDropdown() {
         const select = document.getElementById('attEmpSelect');
